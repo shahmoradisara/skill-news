@@ -21,6 +21,7 @@ SOURCES = [
     {'id': 'isna', 'name': 'ایسنا', 'group': 'iran', 'via': 'rss', 'url': 'https://www.isna.ir/rss', 'lang': 'fa'},
     {'id': 'mehr', 'name': 'خبرگزاری مهر', 'group': 'iran', 'via': 'rss', 'url': 'https://www.mehrnews.com/rss', 'lang': 'fa'},
     {'id': 'yjc', 'name': 'باشگاه خبرنگاران جوان', 'group': 'iran', 'via': 'rss', 'url': 'https://www.yjc.ir/fa/rss/allnews', 'lang': 'fa'},
+    {'id': 'ilna', 'name': 'ایلنا (خبرگزاری کار ایران)', 'group': 'iran', 'via': 'rss', 'url': ['https://www.ilna.ir/rss', 'https://www.ilna.ir/feeds/', 'https://www.ilna.ir/rss/allnews', 'https://www.ilna.ir/feed'], 'lang': 'fa'},
     {'id': 'ilo', 'name': 'سازمان بین‌المللی کار (ILO)', 'group': 'intl', 'via': 'google-site', 'q': 'site:ilo.org skills vocational training', 'lang': 'en'},
     {'id': 'unesco', 'name': 'یونسکو — آموزش فنی و حرفه‌ای', 'group': 'intl', 'via': 'google', 'q': 'UNESCO TVET technical vocational education', 'lang': 'en'},
     {'id': 'worldskills', 'name': 'WorldSkills', 'group': 'intl', 'via': 'google', 'q': 'WorldSkills', 'lang': 'en'},
@@ -107,7 +108,8 @@ def parse(xml_bytes, src):
 
 def url_for(src):
     if src['via'] == 'bing':
-        return 'https://www.bing.com/news/search?' + urllib.parse.urlencode({'q': src['q'], 'format': 'rss', 'setlang': 'fa', 'cc': 'IR'})
+        return ['https://www.bing.com/news/search?' + urllib.parse.urlencode({'q': src['q'], 'format': 'rss', 'setlang': 'fa', 'cc': 'IR'}),
+                'https://news.google.com/rss/search?' + urllib.parse.urlencode({'q': src['q'], 'hl': 'fa', 'gl': 'IR', 'ceid': 'IR:fa'})]
     if src['via'].startswith('google'):
         fa = src['lang'] == 'fa'
         return 'https://news.google.com/rss/search?' + urllib.parse.urlencode({'q': src['q'], 'hl': 'fa' if fa else 'en', 'gl': 'IR' if fa else 'US', 'ceid': 'IR:fa' if fa else 'US:en'})
