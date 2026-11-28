@@ -20,7 +20,7 @@ SOURCES = [
     {'id': 'irna', 'name': 'ایرنا', 'group': 'iran', 'via': 'rss', 'url': 'https://www.irna.ir/rss', 'lang': 'fa'},
     {'id': 'isna', 'name': 'ایسنا', 'group': 'iran', 'via': 'rss', 'url': 'https://www.isna.ir/rss', 'lang': 'fa'},
     {'id': 'mehr', 'name': 'خبرگزاری مهر', 'group': 'iran', 'via': 'rss', 'url': 'https://www.mehrnews.com/rss', 'lang': 'fa'},
-    {'id': 'ilna', 'name': 'ایلنا (خبرگزاری کار ایران)', 'group': 'iran', 'via': 'rss', 'url': 'https://www.ilna.ir/fa/rss', 'lang': 'fa'},
+    {'id': 'ilna', 'name': 'ایلنا (خبرگزاری کار ایران)', 'group': 'iran', 'via': 'rss', 'url': ['https://www.ilna.ir/rss', 'https://www.ilna.ir/fa/rss', 'https://www.ilna.ir/feed', 'https://www.ilna.ir/fa/rss/allnews'], 'lang': 'fa'},
     {'id': 'yjc', 'name': 'باشگاه خبرنگاران جوان', 'group': 'iran', 'via': 'rss', 'url': 'https://www.yjc.ir/fa/rss/allnews', 'lang': 'fa'},
     {'id': 'ilo', 'name': 'سازمان بین‌المللی کار (ILO)', 'group': 'intl', 'via': 'google-site', 'q': 'site:ilo.org skills vocational training', 'lang': 'en'},
     {'id': 'unesco', 'name': 'یونسکو — آموزش فنی و حرفه‌ای', 'group': 'intl', 'via': 'google', 'q': 'UNESCO TVET technical vocational education', 'lang': 'en'},
@@ -131,7 +131,16 @@ def main():
         st = {'id': src['id'], 'name': src['name'], 'group': src['group'], 'via': src['via'], 'checked': stamp, 'status': 'ok', 'items': 0, 'matched': 0,
               'last_ok': old_src.get(src['id'], {}).get('last_ok')}
         try:
-            got = parse(get(url_for(src)), src)
+            u = url_for(src)
+            got, last = None, None
+            for one in (u if isinstance(u, list) else [u]):
+                try:
+                    got = parse(get(one), src)
+                    break
+                except Exception as e:
+                    last = e
+            if got is None:
+                raise last
             kws = FA_KW if src['lang'] == 'fa' else EN_KW
             st['items'] = len(got)
             for g in got:
